@@ -36,7 +36,7 @@ class LRScheduler:
         raise NotImplementedError
 
     def state_dict(self) -> dict:
-        return {'step_count': self.step_count, 'last_lr': self.last_lr]
+        return {'step_count': self.step_count, 'last_lr': self.last_lr}
 
     def load_state_dict(self, state: dict) -> None:
         self.step_count = state['step_count']
@@ -124,7 +124,7 @@ class Optimizer:
         return total_norm
 
     def state_dict(self) -> dict:
-        return {'step_count': self.step_count, 'lr': self.lr]
+        return {'step_count': self.step_count, 'lr': self.lr}
 
     def load_state_dict(self, state: dict) -> None:
         self.step_count = state['step_count']
@@ -163,12 +163,12 @@ class AdamW(Optimizer):
         self.lr_scheduler = lr_scheduler
 
         # State for each parameter
-        self.state = {]
+        self.state = {}
         for p in self.params:
             self.state[id(p)] = {
                 'm': np.zeros_like(p._data),  # First moment
                 'v': np.zeros_like(p._data),  # Second moment
-            ]
+            }
 
     def step(self) -> None:
         self.step_count += 1
@@ -211,16 +211,16 @@ class AdamW(Optimizer):
     def state_dict(self) -> dict:
         state = super().state_dict()
         state['optimizer_state'] = {
-            str(k): {'m': v['m'].copy(), 'v': v['v'].copy()]
+            str(k): {'m': v['m'].copy(), 'v': v['v'].copy()}
             for k, v in self.state.items()
-        ]
+        }
         if self.lr_scheduler:
             state['lr_scheduler'] = self.lr_scheduler.state_dict()
         return state
 
     def load_state_dict(self, state: dict) -> None:
         super().load_state_dict(state)
-        for k, v in state.get('optimizer_state', {]).items():
+        for k, v in state.get('optimizer_state', {}).items():
             if k in self.state:
                 self.state[k]['m'] = v['m']
                 self.state[k]['v'] = v['v']
@@ -260,11 +260,11 @@ class Lion(Optimizer):
         self.lr_scheduler = lr_scheduler
 
         # State: only first moment (momentum)
-        self.state = {]
+        self.state = {}
         for p in self.params:
             self.state[id(p)] = {
                 'm': np.zeros_like(p._data),
-            ]
+            }
 
     def step(self) -> None:
         self.step_count += 1
@@ -300,16 +300,16 @@ class Lion(Optimizer):
     def state_dict(self) -> dict:
         state = super().state_dict()
         state['optimizer_state'] = {
-            str(k): {'m': v['m'].copy()]
+            str(k): {'m': v['m'].copy()}
             for k, v in self.state.items()
-        ]
+        }
         if self.lr_scheduler:
             state['lr_scheduler'] = self.lr_scheduler.state_dict()
         return state
 
     def load_state_dict(self, state: dict) -> None:
         super().load_state_dict(state)
-        for k, v in state.get('optimizer_state', {]).items():
+        for k, v in state.get('optimizer_state', {}).items():
             if k in self.state:
                 self.state[k]['m'] = v['m']
         if self.lr_scheduler and 'lr_scheduler' in state:
@@ -334,9 +334,9 @@ class SGD(Optimizer):
         self.nesterov = nesterov
         self.lr_scheduler = lr_scheduler
 
-        self.state = {]
+        self.state = {}
         for p in self.params:
-            self.state[id(p)] = {'velocity': np.zeros_like(p._data)]
+            self.state[id(p)] = {'velocity': np.zeros_like(p._data)}
 
     def step(self) -> None:
         self.step_count += 1
@@ -375,16 +375,16 @@ class SGD(Optimizer):
     def state_dict(self) -> dict:
         state = super().state_dict()
         state['optimizer_state'] = {
-            str(k): {'velocity': v['velocity'].copy()]
+            str(k): {'velocity': v['velocity'].copy()}
             for k, v in self.state.items()
-        ]
+        }
         if self.lr_scheduler:
             state['lr_scheduler'] = self.lr_scheduler.state_dict()
         return state
 
     def load_state_dict(self, state: dict) -> None:
         super().load_state_dict(state)
-        for k, v in state.get('optimizer_state', {]).items():
+        for k, v in state.get('optimizer_state', {}).items():
             if k in self.state:
                 self.state[k]['velocity'] = v['velocity']
         if self.lr_scheduler and 'lr_scheduler' in state:
@@ -406,8 +406,8 @@ def create_optimizer(
         'adamw': AdamW,
         'lion': Lion,
         'sgd': SGD,
-    ]
+    }
     name = name.lower()
     if name not in optimizers:
-        raise ValueError(f"Unknown optimizer: {name]. Available: {list(optimizers.keys())]")
+        raise ValueError(f"Unknown optimizer: {name}. Available: {list(optimizers.keys())}")
     return optimizers[name](params, lr, **kwargs)

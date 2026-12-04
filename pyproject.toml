@@ -30,9 +30,9 @@ tokenizer = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/Vert1xGPT"
-Repository = "https://github.com/yourusername/Vert1xGPT"
-Issues = "https://github.com/yourusername/Vert1xGPT/issues"
+Homepage = "https://github.com/abderrhmendoula-wq/Vert1xGPT"
+Repository = "https://github.com/abderrhmendoula-wq/Vert1xGPT"
+Issues = "https://github.com/abderrhmendoula-wq/Vert1xGPT/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

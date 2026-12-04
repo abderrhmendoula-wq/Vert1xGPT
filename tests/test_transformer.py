@@ -308,8 +308,7 @@ def test_gpt_save_load():
         model.save(temp_path)
 
         # Create new model and load
-        model2 = config.create_model()
-        model2.load(temp_path)
+        model2 = Vert1xGPT.from_file(temp_path)
 
         # Check weights match
         for p1, p2 in zip(model.parameters(), model2.parameters()):

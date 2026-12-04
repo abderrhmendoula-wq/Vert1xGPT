@@ -68,7 +68,7 @@ def count_parameters(model: Any, trainable_only: bool = True) -> Dict[str, int]:
                     if hasattr(item, '_data') and hasattr(item, 'requires_grad'):
                         params.append(item)
     else:
-        return {'total': 0, 'trainable': 0, 'non_trainable': 0]
+        return {'total': 0, 'trainable': 0, 'non_trainable': 0}
 
     for p in params:
         if hasattr(p, '_data'):
@@ -81,17 +81,17 @@ def count_parameters(model: Any, trainable_only: bool = True) -> Dict[str, int]:
         'total': total,
         'trainable': trainable,
         'non_trainable': total - trainable
-    ]
+    }
 
 
 def format_number(n: Union[int, float]) -> str:
     """Format number with SI suffixes (K, M, B)."""
     if n >= 1e9:
-        return f"{n / 1e9:.2f]B"
+        return f"{n / 1e9:.2f}B"
     elif n >= 1e6:
-        return f"{n / 1e6:.2f]M"
+        return f"{n / 1e6:.2f}M"
     elif n >= 1e3:
-        return f"{n / 1e3:.2f]K"
+        return f"{n / 1e3:.2f}K"
     else:
         return str(n)
 
@@ -103,9 +103,9 @@ def model_summary(model: Any) -> str:
         "=" * 60,
         "Model Summary",
         "=" * 60,
-        f"Total Parameters:      {format_number(counts['total']):>12]",
-        f"Trainable Parameters:  {format_number(counts['trainable']):>12]",
-        f"Non-trainable:         {format_number(counts['non_trainable']):>12]",
+        f"Total Parameters:      {format_number(counts['total']):>12}",
+        f"Trainable Parameters:  {format_number(counts['trainable']):>12}",
+        f"Non-trainable:         {format_number(counts['non_trainable']):>12}",
         "=" * 60,
     ]
     return "\n".join(lines)
@@ -261,27 +261,41 @@ class EarlyStopping:
 def numerical_gradient(
     fn: callable,
     x: np.ndarray,
-    eps: float = 1e-5
+    eps: float = None
 ) -> np.ndarray:
-    """Compute numerical gradient using central differences."""
-    grad = np.zeros_like(x)
-    it = np.nditer(x, flags=['multi_index'], op_flags=['readwrite'])
+    """Compute numerical gradient using central differences.
+
+    Uses float64 internally for numerical stability, returns in input dtype.
+    Default eps is adaptive: 1e-4 for float32, 1e-7 for float64.
+    """
+    # Adaptive epsilon based on dtype precision
+    if eps is None:
+        if x.dtype == np.float32:
+            eps = 1e-4  # sqrt(float32 eps) ~ 1e-4
+        else:
+            eps = 1e-7  # sqrt(float64 eps) ~ 1e-8
+
+    # Use float64 for numerical stability - keep computation in float64
+    x_f64 = x.astype(np.float64)
+    grad = np.zeros_like(x_f64)
+    it = np.nditer(x_f64, flags=['multi_index'], op_flags=['readwrite'])
 
     while not it.finished:
         idx = it.multi_index
 
-        x_plus = x.copy()
+        x_plus = x_f64.copy()
         x_plus[idx] += eps
+        # Call fn with float64 for better precision, let fn handle conversion if needed
         f_plus = fn(x_plus)
 
-        x_minus = x.copy()
+        x_minus = x_f64.copy()
         x_minus[idx] -= eps
         f_minus = fn(x_minus)
 
         grad[idx] = (f_plus - f_minus) / (2 * eps)
         it.iternext()
 
-    return grad
+    return grad.astype(x.dtype)
 
 
 def check_gradient(
@@ -304,9 +318,9 @@ def check_gradient(
     passed = max_diff < atol or max_rel_diff < rtol
 
     if verbose:
-        print(f"Max absolute diff: {max_diff:.6f]")
-        print(f"Max relative diff: {max_rel_diff:.6f]")
-        print(f"Passed: {passed]")
+        print(f"Max absolute diff: {max_diff:.6f}")
+        print(f"Max relative diff: {max_rel_diff:.6f}")
+        print(f"Passed: {passed}")
 
     return passed
 
@@ -332,11 +346,11 @@ def save_checkpoint(
         'epoch': epoch,
         'step': step,
         'best_val_loss': best_val_loss,
-        'model_state': {id(p): p._data.copy() for p in model.parameters()],
+        'model_state': {id(p): p._data.copy() for p in model.parameters()},
         'optimizer_state': optimizer.state_dict(),
         'lr_scheduler_state': lr_scheduler.state_dict() if lr_scheduler else None,
         'config': config,
-    ]
+    }
 
     with open(path, 'wb') as f:
         pickle.dump(checkpoint, f)
@@ -371,7 +385,7 @@ def load_checkpoint(
         'step': checkpoint['step'],
         'best_val_loss': checkpoint['best_val_loss'],
         'config': checkpoint.get('config'),
-    ]
+    }
 
 
 # =============================================================================
@@ -416,7 +430,7 @@ class GradScaler:
         return {
             'scale': self.scale,
             'growth_counter': self._growth_counter
-        ]
+        }
 
     def load_state_dict(self, state: dict) -> None:
         self.scale = state['scale']

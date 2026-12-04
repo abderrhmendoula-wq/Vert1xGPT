@@ -1,4 +1,4 @@
-"""
+﻿"""
 BPE Tokenizer for Vert1xGPT.
 
 Wrapper around HuggingFace tokenizers for fast, parallel BPE tokenization.
@@ -38,14 +38,14 @@ class PureBPE:
                  special_tokens: Optional[List[str]] = None):
         self.vocab = vocab
         self.merges = merges
-        self.merge_ranks = {merge: i for i, merge in enumerate(merges)]
+        self.merge_ranks = {merge: i for i, merge in enumerate(merges)}
         self.special_tokens = special_tokens or []
 
         # Inverse vocab
-        self.id_to_token = {v: k for k, v in vocab.items()]
+        self.id_to_token = {v: k for k, v in vocab.items()}
 
         # Special token IDs
-        self.special_token_ids = {tok: vocab[tok] for tok in self.special_tokens if tok in vocab]
+        self.special_token_ids = {tok: vocab[tok] for tok in self.special_tokens if tok in vocab}
 
         # Pattern for pre-tokenization (GPT-2 style)
         self.pat = re.compile(r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L]+| ?\p{N]+| ?[^\s\p{L]\p{N]]+|\s+(?!\S)|\s+""")
@@ -127,7 +127,7 @@ class PureBPE:
                 else:
                     # Unknown token - use byte fallback
                     for b in word.encode('utf-8'):
-                        byte_tok = f'<0x{b:02X]>'
+                        byte_tok = f'<0x{b:02X}>'
                         if byte_tok in self.vocab:
                             tokens.append(self.vocab[byte_tok])
                         else:
@@ -150,7 +150,7 @@ class PureBPE:
         with open(merges_path, 'w', encoding='utf-8') as f:
             f.write('#version: 0.2\n')
             for merge in self.merges:
-                f.write(f"{merge[0]] {merge[1]]\n")
+                f.write(f"{merge[0]} {merge[1]}\n")
 
 
 # =============================================================================
@@ -223,8 +223,8 @@ class BPETokenizer:
         """Initialize pure Python tokenizer."""
         if vocab is None or merges is None:
             # Create minimal vocab
-            vocab = {f'<0x{b:02X]>': i for i, b in enumerate(range(256))]
-            vocab.update({tok: len(vocab) + i for i, tok in enumerate(self.special_tokens)])
+            vocab = {f'<0x{b:02X}>': i for i, b in enumerate(range(256))}
+            vocab.update({tok: len(vocab) + i for i, tok in enumerate(self.special_tokens)})
             merges = []
 
         self._pure = PureBPE(vocab, merges, self.special_tokens)
@@ -361,9 +361,7 @@ class BPETokenizer:
             'special_tokens': self.special_tokens,
             'backend': self.backend,
             'vocab_size': self.vocab_size
-        ]
-        with open(os.path.join(path, "tokenizer_config.json"), 'w') as f:
-            json.dump(config, f, indent=2)
+        }
 
     @classmethod
     def load(cls, path: str) -> 'BPETokenizer':
@@ -388,7 +386,7 @@ class BPETokenizer:
         elif os.path.exists(vocab_json) and os.path.exists(merges_txt):
             return cls.from_files(vocab_json, merges_txt, special_tokens, backend="pure")
         else:
-            raise FileNotFoundError(f"No tokenizer files found in {path]")
+            raise FileNotFoundError(f"No tokenizer files found in {path}")
 
     def __call__(self, text: Union[str, List[str]], **kwargs) -> Union[List[int], List[List[int]]]:
         """Convenience call: encode text or batch."""
@@ -415,3 +413,4 @@ class BPETokenizer:
     @property
     def unk_token_id(self) -> Optional[int]:
         return self.get_special_token_id("<|unk|>")
+

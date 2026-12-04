@@ -39,28 +39,36 @@ def _silu(x: np.ndarray) -> np.ndarray:
     return x / (1 + np.exp(-x))
 @njit(cache=True, fastmath=True)
 def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
-    """Numerically stable softmax."""
-    # Handle axis for numba compatibility
-    if axis < 0:
-        axis = x.ndim + axis
-    # Move target axis to last, apply softmax, move back
-    if axis != x.ndim - 1:
-        # Transpose to bring axis to end
-        axes = list(range(x.ndim))
-        axes.pop(axis)
-        axes.append(axis)
-        x = np.transpose(x, axes)
-        # Apply softmax on last axis
-        x_max = np.max(x, axis=-1, keepdims=True)
-        exp_x = np.exp(x - x_max)
-        result = exp_x / np.sum(exp_x, axis=-1, keepdims=True)
-        # Transpose back
-        inv_axes = np.argsort(axes)
-        return np.transpose(result, inv_axes)
-    else:
-        x_max = np.max(x, axis=-1, keepdims=True)
-        exp_x = np.exp(x - x_max)
-        return exp_x / np.sum(exp_x, axis=-1, keepdims=True)
+    """Numerically stable softmax - Numba compatible version (last axis only)."""
+    # For Numba compatibility, we only support axis=-1 (last dimension)
+    # Reshape to 2D if needed, apply softmax, reshape back
+    orig_shape = x.shape
+    if x.ndim > 1:
+        x = x.reshape(-1, orig_shape[-1])
+
+    # Apply softmax on last dimension - manual implementation for Numba
+    n_rows, n_cols = x.shape
+    result = np.empty_like(x)
+    for i in range(n_rows):
+        # Find max for numerical stability
+        row_max = x[i, 0]
+        for j in range(1, n_cols):
+            if x[i, j] > row_max:
+                row_max = x[i, j]
+
+        # Compute exp and sum
+        exp_sum = 0.0
+        for j in range(n_cols):
+            val = np.exp(x[i, j] - row_max)
+            result[i, j] = val
+            exp_sum += val
+
+        # Normalize
+        for j in range(n_cols):
+            result[i, j] /= exp_sum
+
+    # Reshape back to original shape
+    return result.reshape(orig_shape)
 @njit(cache=True, fastmath=True)
 def _cross_entropy_loss(logits: np.ndarray, targets: np.ndarray) -> float:
     """Cross entropy loss with logits (numerically stable)."""
@@ -180,7 +188,11 @@ class Tensor:
             raise TypeError(f"Expected np.ndarray, list, or scalar, got {type(data)}")
         self._data = data.astype(np.float32, copy=False)
         self._grad = None
-        self._requires_grad = requires_grad
+        # Check no_grad context
+        if Tensor._no_grad_context:
+            self._requires_grad = False
+        else:
+            self._requires_grad = requires_grad
         self._backward_fn = _backward_fn
         self._prev = _prev if _prev is not None else []
         self._op = _op
@@ -207,6 +219,11 @@ class Tensor:
     @property
     def requires_grad(self) -> bool:
         return self._requires_grad
+
+    @requires_grad.setter
+    def requires_grad(self, value: bool) -> None:
+        self._requires_grad = value
+
     @property
     def shape(self) -> tuple:
         return self._shape
@@ -258,9 +275,9 @@ class Tensor:
                     grads = (grads,)
                 for prev, g in zip(t._prev, grads):
                     if prev._grad is None:
-                        prev._grad = g
+                        prev._grad = g.copy() if hasattr(g, 'copy') else np.array(g)
                     else:
-                        prev._grad += g
+                        prev._grad = prev._grad + g
     # -------------------------------------------------------------------------
     # Factory methods
     # -------------------------------------------------------------------------

@@ -167,7 +167,7 @@ class CrossEntropyLoss:
         """
         self.label_smoothing = label_smoothing
         self.ignore_index = ignore_index
-        self._cache = {]
+        self._cache = {}
 
     def __call__(self, logits: Tensor, targets: np.ndarray) -> Tensor:
         return self.forward(logits, targets)
@@ -183,7 +183,7 @@ class CrossEntropyLoss:
                 )
         else:
             loss_val = _cross_entropy_forward(logits._data, targets)
-            self._cache = {'logits': logits._data, 'targets': targets]
+            self._cache = {'logits': logits._data, 'targets': targets}
 
             def _backward(grad: np.ndarray) -> np.ndarray:
                 return _cross_entropy_backward(logits._data, targets)
@@ -227,7 +227,7 @@ class ZLoss:
         """
         self.z_coeff = z_coeff
         self.ignore_index = ignore_index
-        self._cache = {]
+        self._cache = {}
 
     def __call__(self, logits: Tensor, targets: np.ndarray) -> Tensor:
         return self.forward(logits, targets)
@@ -235,7 +235,7 @@ class ZLoss:
     def forward(self, logits: Tensor, targets: np.ndarray) -> Tensor:
         """Compute Z-loss."""
         loss_val, log_sum_exp = _z_loss_forward(logits._data, targets, self.z_coeff)
-        self._cache = {'logits': logits._data, 'targets': targets, 'log_sum_exp': log_sum_exp]
+        self._cache = {'logits': logits._data, 'targets': targets, 'log_sum_exp': log_sum_exp}
 
         def _backward(grad: np.ndarray) -> np.ndarray:
             return _z_loss_backward(
