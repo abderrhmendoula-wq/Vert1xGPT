@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vert1xgpt"
+version = "0.1.0"
+description = "A minimal, modern, educational GPT implementation in pure NumPy with Numba acceleration"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "numba>=0.59",
+    "regex>=2024.5",
+    "tqdm>=4.66",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "pre-commit>=3.6",
+]
+tokenizer = [
+    "tokenizers>=0.19",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/Vert1xGPT"
+Repository = "https://github.com/yourusername/Vert1xGPT"
+Issues = "https://github.com/yourusername/Vert1xGPT/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["vert1xgpt*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "T20"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true

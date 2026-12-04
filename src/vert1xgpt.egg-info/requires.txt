@@ -1,0 +1,15 @@
+numpy>=1.26
+numba>=0.59
+regex>=2024.5
+tqdm>=4.66
+pyyaml>=6.0
+
+[dev]
+pytest>=8.0
+pytest-cov>=4.1
+ruff>=0.4
+mypy>=1.10
+pre-commit>=3.6
+
+[tokenizer]
+tokenizers>=0.19

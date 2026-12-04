@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: vert1xgpt
+Version: 0.1.0
+Summary: A minimal, modern, educational GPT implementation in pure NumPy with Numba acceleration
+License-Expression: MIT
+Project-URL: Homepage, https://github.com/yourusername/Vert1xGPT
+Project-URL: Repository, https://github.com/yourusername/Vert1xGPT
+Project-URL: Issues, https://github.com/yourusername/Vert1xGPT/issues
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: numpy>=1.26
+Requires-Dist: numba>=0.59
+Requires-Dist: regex>=2024.5
+Requires-Dist: tqdm>=4.66
+Requires-Dist: pyyaml>=6.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.1; extra == "dev"
+Requires-Dist: ruff>=0.4; extra == "dev"
+Requires-Dist: mypy>=1.10; extra == "dev"
+Requires-Dist: pre-commit>=3.6; extra == "dev"
+Provides-Extra: tokenizer
+Requires-Dist: tokenizers>=0.19; extra == "tokenizer"
